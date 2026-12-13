@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/tache.dart';
 import '../widgets/carte_tache.dart';
 import 'page_ajouter_tache.dart';
+import 'page_calendrier.dart';
 import 'page_details_tache.dart';
 
 class PageListeTaches extends StatefulWidget {
@@ -56,7 +57,23 @@ class _PageListeTachesState extends State<PageListeTaches> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ma Liste')),
+      appBar: AppBar(
+        title: const Text('Ma Liste'),
+        actions: [
+          IconButton(
+            tooltip: 'Calendrier',
+            icon: const Icon(Icons.calendar_month),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PageCalendrier(taches: taches),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           final nouvelleTache = await Navigator.push<Tache>(
