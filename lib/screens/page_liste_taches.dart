@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/tache.dart';
+import '../widgets/carte_tache.dart';
 import 'page_ajouter_tache.dart';
 import 'page_details_tache.dart';
 
@@ -36,6 +37,22 @@ class _PageListeTachesState extends State<PageListeTaches> {
     ),
   ];
 
+  void changerStatut(int index, bool? estTerminee) {
+    if (estTerminee == null) return;
+
+    final tache = taches[index];
+
+    setState(() {
+      taches[index] = Tache(
+        titre: tache.titre,
+        description: tache.description,
+        date: tache.date,
+        priorite: tache.priorite,
+        estTerminee: estTerminee,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,37 +77,32 @@ class _PageListeTachesState extends State<PageListeTaches> {
         itemBuilder: (context, index) {
           final tache = taches[index];
 
-          return Card(
-            elevation: 3,
-            margin: const EdgeInsets.all(10),
-            child: ListTile(
-              title: Text(tache.titre),
-              subtitle: Text(
-                '${tache.date.day}/${tache.date.month}/${tache.date.year}',
-              ),
-              trailing: Text(tache.priorite),
-              onTap: () async {
-                final resultat = await Navigator.push<Object>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PageDetailsTache(tache: tache),
-                  ),
-                );
+          return CarteTache(
+            tache: tache,
+            changerStatut: (estTerminee) {
+              changerStatut(index, estTerminee);
+            },
+            ouvrirDetails: () async {
+              final resultat = await Navigator.push<Object>(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PageDetailsTache(tache: tache),
+                ),
+              );
 
-                if (!mounted) return;
+              if (!mounted) return;
 
-                // Le détail renvoie true après confirmation de la suppression.
-                if (resultat == true) {
-                  setState(() {
-                    taches.removeAt(index);
-                  });
-                } else if (resultat is Tache) {
-                  setState(() {
-                    taches[index] = resultat;
-                  });
-                }
-              },
-            ),
+              // Le détail renvoie true après confirmation de la suppression.
+              if (resultat == true) {
+                setState(() {
+                  taches.removeAt(index);
+                });
+              } else if (resultat is Tache) {
+                setState(() {
+                  taches[index] = resultat;
+                });
+              }
+            },
           );
         },
       ),
