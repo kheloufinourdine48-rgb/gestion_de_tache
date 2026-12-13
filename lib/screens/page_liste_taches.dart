@@ -76,11 +76,21 @@ class _PageListeTachesState extends State<PageListeTaches> {
           IconButton(
             tooltip: 'Profil',
             icon: const Icon(Icons.person),
-            onPressed: () {
-              Navigator.push<void>(
+            onPressed: () async {
+              final effacerToutesLesTaches = await Navigator.push<bool>(
                 context,
                 MaterialPageRoute(builder: (context) => const PageProfil()),
               );
+
+              if (effacerToutesLesTaches == true && mounted) {
+                setState(() {
+                  taches.clear();
+                });
+
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  const SnackBar(content: Text('Tâches supprimées')),
+                );
+              }
             },
           ),
         ],
@@ -100,40 +110,42 @@ class _PageListeTachesState extends State<PageListeTaches> {
         },
         child: const Icon(Icons.add),
       ),
-      body: ListView.builder(
-        itemCount: taches.length,
-        itemBuilder: (context, index) {
-          final tache = taches[index];
+      body: taches.isEmpty
+          ? const Center(child: Text('Aucune tâche pour le moment.'))
+          : ListView.builder(
+              itemCount: taches.length,
+              itemBuilder: (context, index) {
+                final tache = taches[index];
 
-          return CarteTache(
-            tache: tache,
-            changerStatut: (estTerminee) {
-              changerStatut(index, estTerminee);
-            },
-            ouvrirDetails: () async {
-              final resultat = await Navigator.push<Object>(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PageDetailsTache(tache: tache),
-                ),
-              );
+                return CarteTache(
+                  tache: tache,
+                  changerStatut: (estTerminee) {
+                    changerStatut(index, estTerminee);
+                  },
+                  ouvrirDetails: () async {
+                    final resultat = await Navigator.push<Object>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PageDetailsTache(tache: tache),
+                      ),
+                    );
 
-              if (!mounted) return;
+                    if (!mounted) return;
 
-              // Le détail renvoie true après confirmation de la suppression.
-              if (resultat == true) {
-                setState(() {
-                  taches.removeAt(index);
-                });
-              } else if (resultat is Tache) {
-                setState(() {
-                  taches[index] = resultat;
-                });
-              }
-            },
-          );
-        },
-      ),
+                    // Le détail renvoie true après confirmation de la suppression.
+                    if (resultat == true) {
+                      setState(() {
+                        taches.removeAt(index);
+                      });
+                    } else if (resultat is Tache) {
+                      setState(() {
+                        taches[index] = resultat;
+                      });
+                    }
+                  },
+                );
+              },
+            ),
     );
   }
 }
