@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tache.dart';
 import 'page_ajouter_tache.dart';
+import 'page_details_tache.dart';
 
 class PageListeTaches extends StatefulWidget {
   const PageListeTaches({super.key});
@@ -68,6 +69,14 @@ class _PageListeTachesState extends State<PageListeTaches> {
                 '${tache.date.day}/${tache.date.month}/${tache.date.year}',
               ),
               trailing: Text(tache.priorite),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PageDetailsTache(tache: tache),
+                  ),
+                );
+              },
             ),
           );
         },
