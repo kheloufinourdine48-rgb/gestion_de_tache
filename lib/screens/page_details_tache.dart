@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/tache.dart';
+import 'page_ajouter_tache.dart';
 
 class PageDetailsTache extends StatelessWidget {
   final Tache tache;
@@ -28,6 +29,22 @@ class PageDetailsTache extends StatelessWidget {
             Text(tache.estTerminee ? 'Statut : Terminée' : 'Statut : À faire'),
             const SizedBox(height: 10),
             if (tache.description.isNotEmpty) Text(tache.description),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () async {
+                final tacheModifiee = await Navigator.push<Tache>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PageAjouterTache(tache: tache),
+                  ),
+                );
+
+                if (tacheModifiee != null && context.mounted) {
+                  Navigator.pop(context, tacheModifiee);
+                }
+              },
+              child: const Text('Modifier'),
+            ),
           ],
         ),
       ),

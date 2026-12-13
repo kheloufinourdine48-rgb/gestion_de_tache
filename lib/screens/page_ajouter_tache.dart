@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/tache.dart';
 
 class PageAjouterTache extends StatefulWidget {
-  const PageAjouterTache({super.key});
+  final Tache? tache;
+
+  const PageAjouterTache({super.key, this.tache});
 
   @override
   State<PageAjouterTache> createState() => _PageAjouterTacheState();
@@ -18,6 +20,19 @@ class _PageAjouterTacheState extends State<PageAjouterTache> {
   String _priorite = 'Moyenne';
 
   @override
+  void initState() {
+    super.initState();
+
+    final tache = widget.tache;
+    if (tache != null) {
+      _titreController.text = tache.titre;
+      _descriptionController.text = tache.description;
+      _date = tache.date;
+      _priorite = tache.priorite;
+    }
+  }
+
+  @override
   void dispose() {
     _titreController.dispose();
     _descriptionController.dispose();
@@ -27,7 +42,11 @@ class _PageAjouterTacheState extends State<PageAjouterTache> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajouter une tâche')),
+      appBar: AppBar(
+        title: Text(
+          widget.tache == null ? 'Ajouter une tâche' : 'Modifier la tâche',
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -99,7 +118,7 @@ class _PageAjouterTacheState extends State<PageAjouterTache> {
                     description: _descriptionController.text.trim(),
                     date: _date,
                     priorite: _priorite,
-                    estTerminee: false,
+                    estTerminee: widget.tache?.estTerminee ?? false,
                   );
 
                   Navigator.pop(context, tache);

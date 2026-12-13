@@ -69,13 +69,19 @@ class _PageListeTachesState extends State<PageListeTaches> {
                 '${tache.date.day}/${tache.date.month}/${tache.date.year}',
               ),
               trailing: Text(tache.priorite),
-              onTap: () {
-                Navigator.push(
+              onTap: () async {
+                final tacheModifiee = await Navigator.push<Tache>(
                   context,
                   MaterialPageRoute(
                     builder: (context) => PageDetailsTache(tache: tache),
                   ),
                 );
+
+                if (tacheModifiee != null && mounted) {
+                  setState(() {
+                    taches[index] = tacheModifiee;
+                  });
+                }
               },
             ),
           );
