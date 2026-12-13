@@ -5,6 +5,7 @@ import '../widgets/carte_tache.dart';
 import 'page_ajouter_tache.dart';
 import 'page_calendrier.dart';
 import 'page_details_tache.dart';
+import 'page_profil.dart';
 
 class PageListeTaches extends StatefulWidget {
   const PageListeTaches({super.key});
@@ -69,6 +70,16 @@ class _PageListeTachesState extends State<PageListeTaches> {
                 MaterialPageRoute(
                   builder: (context) => PageCalendrier(taches: taches),
                 ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Profil',
+            icon: const Icon(Icons.person),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (context) => const PageProfil()),
               );
             },
           ),
