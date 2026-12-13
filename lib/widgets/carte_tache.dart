@@ -16,6 +16,20 @@ class CarteTache extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color fondPriorite;
+    final Color textePriorite;
+
+    if (tache.priorite == 'Haute') {
+      fondPriorite = Colors.red.shade100;
+      textePriorite = Colors.red.shade900;
+    } else if (tache.priorite == 'Moyenne') {
+      fondPriorite = Colors.green.shade100;
+      textePriorite = Colors.green.shade900;
+    } else {
+      fondPriorite = Colors.lightBlue.shade100;
+      textePriorite = Colors.blue.shade900;
+    }
+
     return Card(
       elevation: 3,
       margin: const EdgeInsets.all(10),
@@ -25,7 +39,14 @@ class CarteTache extends StatelessWidget {
         subtitle: Text(
           '${tache.date.day}/${tache.date.month}/${tache.date.year}',
         ),
-        trailing: Text(tache.priorite),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: fondPriorite,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(tache.priorite, style: TextStyle(color: textePriorite)),
+        ),
         onTap: ouvrirDetails,
       ),
     );
