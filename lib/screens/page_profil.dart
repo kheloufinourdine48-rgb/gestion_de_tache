@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../models/tache.dart';
 import 'page_parametres.dart';
+import 'page_statistiques.dart';
 
 class PageProfil extends StatelessWidget {
-  const PageProfil({super.key});
+  final List<Tache> taches;
+
+  const PageProfil({super.key, this.taches = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +24,19 @@ class PageProfil extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 20),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.bar_chart),
+              label: const Text('Mes statistiques'),
+              onPressed: () {
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PageStatistiques(taches: taches),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               icon: const Icon(Icons.settings),
               label: const Text('Paramètres'),

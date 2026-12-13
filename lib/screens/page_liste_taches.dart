@@ -79,7 +79,9 @@ class _PageListeTachesState extends State<PageListeTaches> {
             onPressed: () async {
               final effacerToutesLesTaches = await Navigator.push<bool>(
                 context,
-                MaterialPageRoute(builder: (context) => const PageProfil()),
+                MaterialPageRoute(
+                  builder: (context) => PageProfil(taches: taches),
+                ),
               );
 
               if (effacerToutesLesTaches == true && mounted) {
