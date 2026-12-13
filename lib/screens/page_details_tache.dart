@@ -45,6 +45,37 @@ class PageDetailsTache extends StatelessWidget {
               },
               child: const Text('Modifier'),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () async {
+                final confirmation = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) {
+                    return AlertDialog(
+                      title: const Text('Supprimer la tâche ?'),
+                      content: Text(
+                        'Voulez-vous supprimer « ${tache.titre} » ?',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          child: const Text('Annuler'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          child: const Text('Supprimer'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+
+                if (confirmation == true && context.mounted) {
+                  Navigator.pop(context, true);
+                }
+              },
+              child: const Text('Supprimer'),
+            ),
           ],
         ),
       ),

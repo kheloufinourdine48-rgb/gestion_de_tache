@@ -70,16 +70,23 @@ class _PageListeTachesState extends State<PageListeTaches> {
               ),
               trailing: Text(tache.priorite),
               onTap: () async {
-                final tacheModifiee = await Navigator.push<Tache>(
+                final resultat = await Navigator.push<Object>(
                   context,
                   MaterialPageRoute(
                     builder: (context) => PageDetailsTache(tache: tache),
                   ),
                 );
 
-                if (tacheModifiee != null && mounted) {
+                if (!mounted) return;
+
+                // Le détail renvoie true après confirmation de la suppression.
+                if (resultat == true) {
                   setState(() {
-                    taches[index] = tacheModifiee;
+                    taches.removeAt(index);
+                  });
+                } else if (resultat is Tache) {
+                  setState(() {
+                    taches[index] = resultat;
                   });
                 }
               },
