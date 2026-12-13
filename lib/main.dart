@@ -11,6 +11,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'Gestion de tâches', home: PageListeTaches());
+    return MaterialApp(
+      title: 'Gestion de tâches',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0D6ECD)),
+        scaffoldBackgroundColor: Colors.white,
+      ),
+      home: const PageListeTaches(),
+    );
   }
 }
