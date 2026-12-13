@@ -16,6 +16,7 @@ class PageListeTaches extends StatefulWidget {
 
 class _PageListeTachesState extends State<PageListeTaches> {
   String recherche = '';
+  String filtre = 'Toutes';
 
   final List<Tache> taches = [
     Tache(
@@ -66,7 +67,7 @@ class _PageListeTachesState extends State<PageListeTaches> {
 
     if (!mounted) return;
 
-    // On retrouve la tâche dans la liste complète après la recherche.
+    // On retrouve la tâche dans la liste complète, même avec un filtre actif.
     final index = taches.indexOf(tache);
     if (index == -1) return;
 
@@ -83,9 +84,15 @@ class _PageListeTachesState extends State<PageListeTaches> {
 
   @override
   Widget build(BuildContext context) {
-    final tachesAffichees = taches
-        .where((tache) => tache.titre.toLowerCase().contains(recherche))
-        .toList();
+    final tachesAffichees = taches.where((tache) {
+      final titreCorrespond = tache.titre.toLowerCase().contains(recherche);
+      final statutCorrespond =
+          filtre == 'Toutes' ||
+          (filtre == 'À faire' && !tache.estTerminee) ||
+          (filtre == 'Terminées' && tache.estTerminee);
+
+      return titreCorrespond && statutCorrespond;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -159,13 +166,29 @@ class _PageListeTachesState extends State<PageListeTaches> {
               },
             ),
           ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final option in ['Toutes', 'À faire', 'Terminées'])
+                ChoiceChip(
+                  label: Text(option),
+                  selected: filtre == option,
+                  onSelected: (_) {
+                    setState(() {
+                      filtre = option;
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
           Expanded(
             child: tachesAffichees.isEmpty
                 ? Center(
                     child: Text(
                       taches.isEmpty
                           ? 'Aucune tâche pour le moment.'
-                          : 'Aucune tâche ne correspond à la recherche.',
+                          : 'Aucune tâche ne correspond.',
                     ),
                   )
                 : ListView.builder(
