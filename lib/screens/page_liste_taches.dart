@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/tache.dart';
+import '../services/service_taches.dart';
 import '../widgets/carte_tache.dart';
 import 'page_ajouter_tache.dart';
 import 'page_calendrier.dart';
@@ -18,7 +19,7 @@ class _PageListeTachesState extends State<PageListeTaches> {
   String recherche = '';
   String filtre = 'Toutes';
 
-  final List<Tache> taches = [
+  final ServiceTaches serviceTaches = ServiceTaches([
     Tache(
       titre: 'Faire les cours',
       description: 'Informatique',
@@ -40,22 +41,21 @@ class _PageListeTachesState extends State<PageListeTaches> {
       priorite: 'Basse',
       estTerminee: false,
     ),
-  ];
+  ]);
 
   void changerStatut(Tache tache, bool? estTerminee) {
     if (estTerminee == null) return;
 
-    final index = taches.indexOf(tache);
-    if (index == -1) return;
+    final tacheModifiee = Tache(
+      titre: tache.titre,
+      description: tache.description,
+      date: tache.date,
+      priorite: tache.priorite,
+      estTerminee: estTerminee,
+    );
 
     setState(() {
-      taches[index] = Tache(
-        titre: tache.titre,
-        description: tache.description,
-        date: tache.date,
-        priorite: tache.priorite,
-        estTerminee: estTerminee,
-      );
+      serviceTaches.modifier(tache, tacheModifiee);
     });
   }
 
@@ -67,23 +67,20 @@ class _PageListeTachesState extends State<PageListeTaches> {
 
     if (!mounted) return;
 
-    // On retrouve la tâche dans la liste complète, même avec un filtre actif.
-    final index = taches.indexOf(tache);
-    if (index == -1) return;
-
     if (resultat == true) {
       setState(() {
-        taches.removeAt(index);
+        serviceTaches.supprimer(tache);
       });
     } else if (resultat is Tache) {
       setState(() {
-        taches[index] = resultat;
+        serviceTaches.modifier(tache, resultat);
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final taches = serviceTaches.taches;
     final tachesAffichees = taches.where((tache) {
       final titreCorrespond = tache.titre.toLowerCase().contains(recherche);
       final statutCorrespond =
@@ -123,7 +120,7 @@ class _PageListeTachesState extends State<PageListeTaches> {
 
               if (effacerToutesLesTaches == true && mounted) {
                 setState(() {
-                  taches.clear();
+                  serviceTaches.toutEffacer();
                 });
 
                 ScaffoldMessenger.of(this.context).showSnackBar(
@@ -143,7 +140,7 @@ class _PageListeTachesState extends State<PageListeTaches> {
 
           if (nouvelleTache != null && mounted) {
             setState(() {
-              taches.add(nouvelleTache);
+              serviceTaches.ajouter(nouvelleTache);
             });
           }
         },
