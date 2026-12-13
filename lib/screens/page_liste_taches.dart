@@ -15,6 +15,8 @@ class PageListeTaches extends StatefulWidget {
 }
 
 class _PageListeTachesState extends State<PageListeTaches> {
+  String recherche = '';
+
   final List<Tache> taches = [
     Tache(
       titre: 'Faire les cours',
@@ -39,10 +41,11 @@ class _PageListeTachesState extends State<PageListeTaches> {
     ),
   ];
 
-  void changerStatut(int index, bool? estTerminee) {
+  void changerStatut(Tache tache, bool? estTerminee) {
     if (estTerminee == null) return;
 
-    final tache = taches[index];
+    final index = taches.indexOf(tache);
+    if (index == -1) return;
 
     setState(() {
       taches[index] = Tache(
@@ -55,8 +58,35 @@ class _PageListeTachesState extends State<PageListeTaches> {
     });
   }
 
+  Future<void> ouvrirDetails(Tache tache) async {
+    final resultat = await Navigator.push<Object>(
+      context,
+      MaterialPageRoute(builder: (context) => PageDetailsTache(tache: tache)),
+    );
+
+    if (!mounted) return;
+
+    // On retrouve la tâche dans la liste complète après la recherche.
+    final index = taches.indexOf(tache);
+    if (index == -1) return;
+
+    if (resultat == true) {
+      setState(() {
+        taches.removeAt(index);
+      });
+    } else if (resultat is Tache) {
+      setState(() {
+        taches[index] = resultat;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tachesAffichees = taches
+        .where((tache) => tache.titre.toLowerCase().contains(recherche))
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ma Liste'),
@@ -112,42 +142,49 @@ class _PageListeTachesState extends State<PageListeTaches> {
         },
         child: const Icon(Icons.add),
       ),
-      body: taches.isEmpty
-          ? const Center(child: Text('Aucune tâche pour le moment.'))
-          : ListView.builder(
-              itemCount: taches.length,
-              itemBuilder: (context, index) {
-                final tache = taches[index];
-
-                return CarteTache(
-                  tache: tache,
-                  changerStatut: (estTerminee) {
-                    changerStatut(index, estTerminee);
-                  },
-                  ouvrirDetails: () async {
-                    final resultat = await Navigator.push<Object>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PageDetailsTache(tache: tache),
-                      ),
-                    );
-
-                    if (!mounted) return;
-
-                    // Le détail renvoie true après confirmation de la suppression.
-                    if (resultat == true) {
-                      setState(() {
-                        taches.removeAt(index);
-                      });
-                    } else if (resultat is Tache) {
-                      setState(() {
-                        taches[index] = resultat;
-                      });
-                    }
-                  },
-                );
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Rechercher une tâche...',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (valeur) {
+                setState(() {
+                  recherche = valeur.trim().toLowerCase();
+                });
               },
             ),
+          ),
+          Expanded(
+            child: tachesAffichees.isEmpty
+                ? Center(
+                    child: Text(
+                      taches.isEmpty
+                          ? 'Aucune tâche pour le moment.'
+                          : 'Aucune tâche ne correspond à la recherche.',
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: tachesAffichees.length,
+                    itemBuilder: (context, index) {
+                      final tache = tachesAffichees[index];
+
+                      return CarteTache(
+                        tache: tache,
+                        changerStatut: (estTerminee) {
+                          changerStatut(tache, estTerminee);
+                        },
+                        ouvrirDetails: () => ouvrirDetails(tache),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
