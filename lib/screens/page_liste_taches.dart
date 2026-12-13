@@ -124,8 +124,27 @@ class _PageListeTachesState extends State<PageListeTaches> {
                 serviceTaches.toutEffacer();
               });
 
-              ScaffoldMessenger.of(this.context).showSnackBar(
-                const SnackBar(content: Text('Tâches supprimées')),
+              await showDialog<void>(
+                context: this.context,
+                builder: (dialogContext) {
+                  return AlertDialog(
+                    icon: const Icon(
+                      Icons.check_circle,
+                      color: Colors.green,
+                      size: 48,
+                    ),
+                    title: const Text('Tâches supprimées'),
+                    content: const Text(
+                      'Toutes les tâches ont été supprimées de la liste.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  );
+                },
               );
             }
           }
