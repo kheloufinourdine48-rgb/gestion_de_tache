@@ -94,20 +94,33 @@ class _PageAjouterTacheState extends State<PageAjouterTache> {
             ),
             const SizedBox(height: 20),
             const Text('Priorité'),
-            DropdownButton<String>(
-              value: _priorite,
-              items: const [
-                DropdownMenuItem(value: 'Haute', child: Text('Haute')),
-                DropdownMenuItem(value: 'Moyenne', child: Text('Moyenne')),
-                DropdownMenuItem(value: 'Basse', child: Text('Basse')),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                for (final priorite in ['Haute', 'Moyenne', 'Basse'])
+                  ChoiceChip(
+                    label: Text(priorite),
+                    selected: _priorite == priorite,
+                    backgroundColor: priorite == 'Haute'
+                        ? Colors.red.shade50
+                        : priorite == 'Moyenne'
+                        ? Colors.yellow.shade50
+                        : Colors.lightBlue.shade50,
+                    selectedColor: priorite == 'Haute'
+                        ? Colors.red.shade200
+                        : priorite == 'Moyenne'
+                        ? Colors.yellow.shade200
+                        : Colors.lightBlue.shade200,
+                    labelStyle: const TextStyle(color: Colors.black87),
+                    onSelected: (_) {
+                      setState(() {
+                        _priorite = priorite;
+                      });
+                    },
+                  ),
               ],
-              onChanged: (valeur) {
-                if (valeur != null) {
-                  setState(() {
-                    _priorite = valeur;
-                  });
-                }
-              },
             ),
             const SizedBox(height: 20),
             ElevatedButton(
