@@ -92,44 +92,44 @@ class _PageListeTachesState extends State<PageListeTaches> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ma Liste'),
-        actions: [
-          IconButton(
-            tooltip: 'Calendrier',
-            icon: const Icon(Icons.calendar_month),
-            onPressed: () {
-              Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PageCalendrier(taches: taches),
-                ),
-              );
-            },
+      appBar: AppBar(title: const Text('Ma Liste')),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 0,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Accueil'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month),
+            label: 'Calendrier',
           ),
-          IconButton(
-            tooltip: 'Profil',
-            icon: const Icon(Icons.person),
-            onPressed: () async {
-              final effacerToutesLesTaches = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PageProfil(taches: taches),
-                ),
-              );
-
-              if (effacerToutesLesTaches == true && mounted) {
-                setState(() {
-                  serviceTaches.toutEffacer();
-                });
-
-                ScaffoldMessenger.of(this.context).showSnackBar(
-                  const SnackBar(content: Text('Tâches supprimées')),
-                );
-              }
-            },
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
         ],
+        onTap: (index) async {
+          if (index == 1) {
+            Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PageCalendrier(taches: taches),
+              ),
+            );
+          } else if (index == 2) {
+            final effacerToutesLesTaches = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PageProfil(taches: taches),
+              ),
+            );
+
+            if (effacerToutesLesTaches == true && mounted) {
+              setState(() {
+                serviceTaches.toutEffacer();
+              });
+
+              ScaffoldMessenger.of(this.context).showSnackBar(
+                const SnackBar(content: Text('Tâches supprimées')),
+              );
+            }
+          }
+        },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
